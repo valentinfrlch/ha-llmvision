@@ -323,11 +323,24 @@ class TestSettingsStep:
                 "openai-entry": {CONF_PROVIDER: "OpenAI"},
             }
         }
+        mock_hass.config_entries.async_get_entry = Mock(
+            return_value=Mock(title="My OpenAI")
+        )
 
         result = await flow.async_step_settings()
 
         assert result["type"] == "form"
         assert result["step_id"] == "settings"
+        general = next(
+            v for k, v in result["data_schema"].schema.items() if k == "general_section"
+        )
+        fallback = next(
+            v for k, v in general.schema.schema.items() if k == CONF_FALLBACK_PROVIDER
+        )
+        assert fallback.config["options"] == [
+            {"label": "No Fallback", "value": "no_fallback"},
+            {"label": "My OpenAI", "value": "openai-entry"},
+        ]
 
 
 class TestProviderSteps:

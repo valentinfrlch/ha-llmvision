@@ -1372,7 +1372,14 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                                             ]
                                             + [
                                                 {
-                                                    "label": self.hass.data[DOMAIN]
+                                                    "label": getattr(
+                                                        self.hass.config_entries.async_get_entry(
+                                                            provider
+                                                        ),
+                                                        "title",
+                                                        None,
+                                                    )
+                                                    or self.hass.data[DOMAIN]
                                                     .get(provider, {})
                                                     .get(CONF_PROVIDER, provider),
                                                     "value": provider,
